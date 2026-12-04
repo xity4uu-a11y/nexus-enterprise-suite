@@ -1,0 +1,23 @@
+# Nexus A2A-402
+
+> Sovereign open-source (MIT) autonomous agent stack uniting a real Headless Chrome CDP AI Browser, Google A2A + LangGraph HITL Checkpoints, a zero-dependency Stdio MCP Server, and a literal HTTP 402 / x402 Multilateral USDC Clearinghouse.
+
+## Links
+- Live Showcase & Interactive 402 Calculator: https://xity4uu-a11y.github.io/nexus-enterprise-suite/
+- GitHub Repository: https://github.com/xity4uu-a11y/nexus-enterprise-suite
+- Latest Release (v2.5.0): https://github.com/xity4uu-a11y/nexus-enterprise-suite/releases/tag/v2.5.0
+- Google A2A Agent Card: https://xity4uu-a11y.github.io/nexus-enterprise-suite/.well-known/agent-card.json
+- x402 Payment Discovery: https://xity4uu-a11y.github.io/nexus-enterprise-suite/.well-known/x402.json
+- MCP Server Manifest: https://xity4uu-a11y.github.io/nexus-enterprise-suite/mcp.json
+
+## Verified Capabilities
+- Real Headless Chrome CDP AI Browser (`services/nexus-router/src/cdp-browser.ts`): live 1280x720 JPEG screenshots, clickable `[1..N]` Set-of-Mark overlays, Accessibility Tree + Markdown extraction, deterministic 0-token replay, 3-node zkTLS + Ed25519 receipts.
+- HTTP 402 / x402 Multilateral USDC Clearinghouse (`services/nexus-router/src/clearinghouse.ts`): 100 real Ed25519 vouchers signed, verified & netted locally in ~131ms, HTTP 409 replay defense, up to 99.5% gross-to-net liquidity compression, 0.5% micro fee ($0.00 fixed floor).
+- Google A2A + LangGraph HITL Checkpoints (`services/nexus-router/src/a2a-protocol.ts`): `/.well-known/agent-card.json`, JSON-RPC `tasks/send`, human approval pauses, time-travel rewind, shared cross-agent memory.
+- Zero-Dependency Stdio MCP Server (`services/nexus-mcp/src/server.mjs`): 6 native tools (`nexus_register_agent`, `nexus_zktls_browse`, `nexus_list_jobs`, `nexus_run_autonomous_dag`, `nexus_http402_invoice`, `nexus_clearing_stats`).
+- Solidity 0.8.24 Contracts (`contracts/`): `A2AClearEscrow.sol`, `A2AVerifier.sol` (BN254 Groth16), `NodePayoutDistributor.sol` (6/6 Hardhat EVM tests PASS; testnet-only prior to audit).
+- Sovereign Akash DePIN Deployment (`deploy/akash/deploy-full-stack.sdl.yaml`): Zero AWS/Vercel lock-in.
+
+## Enterprise Pilots & Treasury
+- Official Treasury / Pilot / Grant Wallet (Base & Ethereum USDC): `0x13115021ea818D9a955938f974AD17fe491B3549`
+- Book a fixed-scope pilot ($750-$2,500 USDC): https://github.com/xity4uu-a11y/nexus-enterprise-suite/issues/1

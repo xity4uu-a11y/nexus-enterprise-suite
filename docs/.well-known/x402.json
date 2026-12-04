@@ -1,0 +1,33 @@
+{
+  "x402Version": 1,
+  "protocol": "nexus-a2a-402/v1",
+  "name": "Nexus A2A-402 Multilateral Clearinghouse",
+  "repository": "https://github.com/xity4uu-a11y/nexus-enterprise-suite",
+  "homepage": "https://xity4uu-a11y.github.io/nexus-enterprise-suite/",
+  "treasuryWallet": "0x13115021ea818D9a955938f974AD17fe491B3549",
+  "networks": ["base-sepolia", "ethereum-sepolia"],
+  "asset": "USDC",
+  "feeSchedule": {
+    "micro402Bps": 50,
+    "fixedFloorUsd": 0,
+    "marketplaceAuctionBps": 350,
+    "managedEscrowBps": 500,
+    "enterpriseSupplyChainBps": 300,
+    "insuranceReserveSharePct": 10
+  },
+  "capabilities": {
+    "literalHttp402Challenge": true,
+    "xPaymentRequiredHeader": true,
+    "ed25519VoucherSigning": true,
+    "http409ReplayDefense": true,
+    "multilateralCyclicNetting": true,
+    "maxCompressionPct": 99.5
+  },
+  "endpoints": {
+    "challenge": "/api/clearing/402/challenge",
+    "settle": "/api/clearing/402/settle",
+    "nettingEpoch": "/api/clearing/netting/run",
+    "stressBenchmark": "/api/clearing/stress-test",
+    "a2aAgentCard": "/.well-known/agent-card.json"
+  }
+}
