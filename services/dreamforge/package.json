@@ -1,0 +1,24 @@
+{
+  "name": "@nexus-enterprise/dreamforge",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Platform #7: DreamForge — Synthetic Data & Physics Simulation Engine (Deterministic Robotics Kinematics, Synthetic Reasoning Traces, Ed25519 Provenance Merkle Manifests & Enterprise Data Licensing)",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "start": "node --import tsx src/server.ts",
+    "typecheck": "node ./node_modules/typescript/bin/tsc --noEmit",
+    "test": "node --import tsx --test tests/dreamforge.test.ts tests/dreamforge-ipfs-cdn.test.ts"
+  },
+  "dependencies": {
+    "pg": "^8.16.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.29",
+    "@types/pg": "^8.15.0",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3"
+  }
+}

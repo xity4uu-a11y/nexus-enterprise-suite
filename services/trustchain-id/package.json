@@ -1,0 +1,25 @@
+{
+  "name": "@nexus-enterprise/trustchain-id",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Platform #3: TrustChain ID — Machine KYC, W3C Ed25519 DID Registry, and Deterministic 0-1000 Agent Reputation Engine for the Nexus 7-Core Enterprise Agent Suite",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "start": "node --import tsx src/server.ts",
+    "typecheck": "node ./node_modules/typescript/bin/tsc --noEmit",
+    "test": "node --import tsx --test tests/trustchain.test.ts",
+    "test:e2e": "node --import tsx ../../scripts/verify-3-platform-e2e.ts"
+  },
+  "dependencies": {
+    "pg": "^8.16.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.29",
+    "@types/pg": "^8.15.0",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3"
+  }
+}

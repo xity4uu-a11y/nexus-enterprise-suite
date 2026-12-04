@@ -1,0 +1,18 @@
+{
+  "name": "@nexus-enterprise/nexus-mcp",
+  "version": "1.0.0",
+  "protocol": "model-context-protocol",
+  "transport": "stdio",
+  "license": "MIT",
+  "repository": "https://github.com/xity4uu-a11y/nexus-enterprise-suite",
+  "entrypoint": "services/nexus-mcp/src/server.mjs",
+  "dependencies": 0,
+  "tools": [
+    "nexus_register_agent",
+    "nexus_zktls_browse",
+    "nexus_list_jobs",
+    "nexus_run_autonomous_dag",
+    "nexus_http402_invoice",
+    "nexus_clearing_stats"
+  ]
+}

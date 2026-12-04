@@ -1,0 +1,128 @@
+name: Enterprise Suite 7-Platform CI & Security Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate-infra-and-security:
+    name: Compose Validation, Monitoring Lint, Secret Scan & Semgrep
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout suite repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate Docker Compose schema with dummy env
+        run: |
+          cp .env.example .env
+          sed -i 's/^POSTGRES_PASSWORD=$/POSTGRES_PASSWORD=ci_dummy_pg/' .env
+          sed -i 's/^METRICS_TOKEN=$/METRICS_TOKEN=ci_dummy_metrics/' .env
+          sed -i 's/^GRAFANA_ADMIN_PASSWORD=$/GRAFANA_ADMIN_PASSWORD=ci_dummy_grafana/' .env
+          sed -i 's/^AEGIS_ADMIN_TOKEN=$/AEGIS_ADMIN_TOKEN=ci_dummy_admin/' .env
+          sed -i 's/^A2A_LEDGER_SIGNING_KEY=$/A2A_LEDGER_SIGNING_KEY=0000000000000000000000000000000000000000000000000000000000000001/' .env
+          sed -i 's/^A2A_NOTARY_ED25519_PRIVATE_KEY=$/A2A_NOTARY_ED25519_PRIVATE_KEY=ci_dummy_notary_ed/' .env
+          sed -i 's/^A2A_NOTARY_BABYJUB_PRIVATE_KEY=$/A2A_NOTARY_BABYJUB_PRIVATE_KEY=0000000000000000000000000000000000000000000000000000000000000002/' .env
+          sed -i 's/^TRUSTCHAIN_REGISTRY_SIGNING_KEY=$/TRUSTCHAIN_REGISTRY_SIGNING_KEY=0000000000000000000000000000000000000000000000000000000000000003/' .env
+          sed -i 's/^SKILLSWAP_LEDGER_SIGNING_KEY=$/SKILLSWAP_LEDGER_SIGNING_KEY=0000000000000000000000000000000000000000000000000000000000000004/' .env
+          sed -i 's/^NEXUS_LINK_SIGNING_KEY=$/NEXUS_LINK_SIGNING_KEY=0000000000000000000000000000000000000000000000000000000000000005/' .env
+          sed -i 's/^SYNAPSE_NET_SIGNING_KEY=$/SYNAPSE_NET_SIGNING_KEY=0000000000000000000000000000000000000000000000000000000000000006/' .env
+          sed -i 's/^DREAMFORGE_SIGNING_KEY=$/DREAMFORGE_SIGNING_KEY=0000000000000000000000000000000000000000000000000000000000000007/' .env
+          sed -i 's/^HYBRID_GATEWAY_JWT_SECRET=$/HYBRID_GATEWAY_JWT_SECRET=ci_dummy_jwt_secret/' .env
+          docker compose config -q
+          rm -f .env
+
+      - name: Validate Grafana dashboard JSON & Prometheus YAML
+        run: |
+          python3 - <<'EOF'
+          import json, pathlib
+          dash = pathlib.Path("monitoring/grafana/dashboards/enterprise-suite-overview.json")
+          parsed = json.loads(dash.read_text(encoding="utf-8"))
+          assert len(parsed["panels"]) >= 8, "Dashboard must contain executive & SOC panels"
+          print(f"Grafana dashboard validated: {len(parsed['panels'])} panels")
+          EOF
+
+      - name: Secret leak check
+        run: |
+          python3 - <<'EOF'
+          import os, re, sys, pathlib
+          patterns = [
+              ("Secret key", r"sk-(?:proj-|live_|test_)?[A-Za-z0-9_-]{20,}"),
+              ("GitHub token", r"gh[pousr]_[A-Za-z0-9]{20,}"),
+              ("AWS access key", r"AKIA[0-9A-Z]{16}"),
+              ("PEM private key", r"-----BEGIN [A-Z ]*PRIVATE KEY-----\n[A-Za-z0-9+/=\n]{40,}"),
+          ]
+          hits = []
+          for dp, dns, fns in os.walk("."):
+              dns[:] = [d for d in dns if d not in (".git", "node_modules")]
+              for fn in fns:
+                  p = pathlib.Path(dp) / fn
+                  text = p.read_text(encoding="utf-8", errors="ignore")
+                  for label, pat in patterns:
+                      if re.search(pat, text):
+                          hits.append(f"{p} [{label}]")
+          if hits:
+              print("Secrets found:\n" + "\n".join(hits))
+              sys.exit(1)
+          print("Suite secret scan passed: 0 secrets found.")
+          EOF
+
+      - name: Semgrep Infrastructure & Secrets Scan
+        uses: semgrep/semgrep-action@v1
+        continue-on-error: true
+        with:
+          config: >-
+            p/docker-compose
+            p/secrets
+
+  suite-services-ci:
+    name: Platform CI (${{ matrix.label }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: "Platform #3 TrustChain ID"
+            dir: "services/trustchain-id"
+          - label: "Platform #4 SkillSwap DAO"
+            dir: "services/skillswap-dao"
+          - label: "Platform #5 Nexus Link"
+            dir: "services/nexus-link"
+          - label: "Platform #6 Synapse Net"
+            dir: "services/synapse-net"
+          - label: "Platform #7 DreamForge"
+            dir: "services/dreamforge"
+          - label: "Phase 4 Hybrid 3-Layer Gateway"
+            dir: "services/hybrid-gateway"
+    defaults:
+      run:
+        working-directory: ${{ matrix.dir }}
+
+    steps:
+      - name: Checkout suite repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: ${{ matrix.dir }}/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript strict typecheck
+        run: npm run typecheck
+
+      - name: Run unit, API & PostgreSQL HA tests
+        run: npm test

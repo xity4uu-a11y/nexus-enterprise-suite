@@ -1,0 +1,72 @@
+---
+version: "2.0"
+
+# Nexus Sovereign Full-Stack Decentralized Cloud Deployment (Akash Network SDL v2.0)
+# Zero AWS · Zero Vercel · Zero Centralized Account Ban Risk
+# Paid strictly from a non-custodial wallet; migrates to any independent global provider in <60s.
+
+services:
+  nexus-router:
+    image: ghcr.io/xity4uu-a11y/nexus-router:latest
+    env:
+      - NEXUS_ROUTER_PORT=3200
+      - HOSTNAME=0.0.0.0
+      - NEXUS_USDC_CHAIN=base-sepolia
+      - NEXUS_UPTIME_REWARD_MICRO_USDC=200
+      - NEXUS_PROTOCOL_FEE_BPS=50
+    expose:
+      - port: 3200
+        as: 80
+        to:
+          - global: true
+          - service: nexus-dashboard
+
+  nexus-dashboard:
+    image: ghcr.io/xity4uu-a11y/nexus-dashboard:latest
+    env:
+      - PORT=3210
+      - HOSTNAME=0.0.0.0
+      - NEXUS_UPSTREAM_ROUTER_URL=http://nexus-router:3200
+    expose:
+      - port: 3210
+        as: 80
+        to:
+          - global: true
+
+profiles:
+  compute:
+    nexus-router:
+      resources:
+        cpu:
+          units: 1.0
+        memory:
+          size: 1Gi
+        storage:
+          size: 2Gi
+    nexus-dashboard:
+      resources:
+        cpu:
+          units: 1.0
+        memory:
+          size: 1Gi
+        storage:
+          size: 2Gi
+  placement:
+    dcloud:
+      pricing:
+        nexus-router:
+          denom: uakt
+          amount: 1000
+        nexus-dashboard:
+          denom: uakt
+          amount: 1000
+
+deployment:
+  nexus-router:
+    dcloud:
+      profile: nexus-router
+      count: 1
+  nexus-dashboard:
+    dcloud:
+      profile: nexus-dashboard
+      count: 1

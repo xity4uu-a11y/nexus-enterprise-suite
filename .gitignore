@@ -1,0 +1,29 @@
+# Environment & Secrets (NEVER commit real credentials)
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+*.jks
+*keystore*.json
+*secrets*.json
+
+# Dependencies & Build Outputs
+node_modules/
+dist/
+.next/
+
+# Runtime Data & Monitoring Volumes
+data/
+monitoring/data/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite*
+
+# Logs & OS Noise
+*.log
+.DS_Store
+Thumbs.db

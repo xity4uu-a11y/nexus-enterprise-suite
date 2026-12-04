@@ -1,0 +1,102 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    suite: nexus-enterprise-agent-suite
+    environment: production
+
+rule_files:
+  - /etc/prometheus/alerts.yml
+
+scrape_configs:
+  - job_name: "aegisgate"
+    metrics_path: /api/metrics
+    authorization:
+      type: Bearer
+      credentials_file: /tmp/metrics_token
+    static_configs:
+      - targets: ["aegisgate:3000"]
+        labels:
+          service: "aegisgate-governance"
+          platform: "core-1"
+
+  - job_name: "a2a-clear"
+    metrics_path: /api/metrics
+    authorization:
+      type: Bearer
+      credentials_file: /tmp/metrics_token
+    static_configs:
+      - targets: ["a2a-clear:3000"]
+        labels:
+          service: "a2a-clear-gateway"
+          platform: "core-2"
+
+  - job_name: "trustchain-id"
+    metrics_path: /api/metrics
+    authorization:
+      type: Bearer
+      credentials_file: /tmp/metrics_token
+    static_configs:
+      - targets: ["trustchain-id:3003"]
+        labels:
+          service: "trustchain-id-registry"
+          platform: "core-3"
+
+  - job_name: "skillswap-dao"
+    metrics_path: /api/metrics
+    authorization:
+      type: Bearer
+      credentials_file: /tmp/metrics_token
+    static_configs:
+      - targets: ["skillswap-dao:3004"]
+        labels:
+          service: "skillswap-dao-marketplace"
+          platform: "core-4"
+
+  - job_name: "nexus-link"
+    metrics_path: /api/metrics
+    authorization:
+      type: Bearer
+      credentials_file: /tmp/metrics_token
+    static_configs:
+      - targets: ["nexus-link:3005"]
+        labels:
+          service: "nexus-link-browser"
+          platform: "core-5"
+
+  - job_name: "synapse-net"
+    metrics_path: /api/metrics
+    authorization:
+      type: Bearer
+      credentials_file: /tmp/metrics_token
+    static_configs:
+      - targets: ["synapse-net:3006"]
+        labels:
+          service: "synapse-net-knowledge-graph"
+          platform: "core-6"
+
+  - job_name: "dreamforge"
+    metrics_path: /api/metrics
+    authorization:
+      type: Bearer
+      credentials_file: /tmp/metrics_token
+    static_configs:
+      - targets: ["dreamforge:3007"]
+        labels:
+          service: "dreamforge-synthetic-foundry"
+          platform: "core-7"
+
+  - job_name: "hybrid-gateway"
+    metrics_path: /api/metrics
+    authorization:
+      type: Bearer
+      credentials_file: /tmp/metrics_token
+    static_configs:
+      - targets: ["hybrid-gateway:8080"]
+        labels:
+          service: "nexus-hybrid-access-gateway"
+          platform: "gateway"
+
+  - job_name: "prometheus"
+    static_configs:
+      - targets: ["localhost:9090"]

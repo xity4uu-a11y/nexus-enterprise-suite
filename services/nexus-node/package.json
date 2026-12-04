@@ -1,0 +1,20 @@
+{
+  "name": "@nexus-enterprise/nexus-node",
+  "version": "1.0.0",
+  "private": true,
+  "description": "DePIN Phase 1: Decentralized Nexus Browser Worker Node (Ed25519 DID, 30s Signed Heartbeats, SSRF-Safe Headless Browsing, Ed25519 Receipts & zkTLS Attestation Proofs)",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "start": "node --import tsx src/server.ts",
+    "typecheck": "node ./node_modules/typescript/bin/tsc --noEmit",
+    "test": "node --import tsx --test tests/nexus-node.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.29",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "@nexus-enterprise/nexus-link",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Platform #5: Nexus Link — Headless Browser Engine for Autonomous AI Agents (Structured DOM/A11y Tree, SSRF Firewall, Ed25519 Page Execution Receipts, CDP/Playwright & Built-In HTTP-DOM Drivers)",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "start": "node --import tsx src/server.ts",
+    "typecheck": "node ./node_modules/typescript/bin/tsc --noEmit",
+    "test": "node --import tsx --test tests/nexus-link.test.ts tests/session-pool-compliance.test.ts"
+  },
+  "dependencies": {
+    "pg": "^8.16.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.29",
+    "@types/pg": "^8.15.0",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3"
+  }
+}

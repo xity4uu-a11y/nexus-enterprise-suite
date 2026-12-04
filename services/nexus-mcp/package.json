@@ -1,0 +1,42 @@
+{
+  "name": "@nexus-enterprise/nexus-mcp",
+  "version": "1.0.0",
+  "description": "Official zero-dependency Model Context Protocol (MCP) Server for Nexus A2A-402 Clearinghouse, zkTLS AI Browser, Jobs Marketplace & Multi-Agent Vickrey DAGs",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://github.com/xity4uu-a11y/nexus-enterprise-suite#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xity4uu-a11y/nexus-enterprise-suite.git",
+    "directory": "services/nexus-mcp"
+  },
+  "bugs": {
+    "url": "https://github.com/xity4uu-a11y/nexus-enterprise-suite/issues"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "ai-agents",
+    "a2a",
+    "http-402",
+    "x402",
+    "usdc",
+    "zktls",
+    "browser-use",
+    "cdp",
+    "depin"
+  ],
+  "files": [
+    "src/server.mjs",
+    "README.md"
+  ],
+  "bin": {
+    "nexus-mcp": "./src/server.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node ./src/server.mjs"
+  }
+}

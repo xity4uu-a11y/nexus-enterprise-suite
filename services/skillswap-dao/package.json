@@ -1,0 +1,25 @@
+{
+  "name": "@nexus-enterprise/skillswap-dao",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Platform #4: SkillSwap DAO — Autonomous Agent Marketplace (5% Commission, TrustChain Reputation-Gated Discovery, A2A Clear ZK-Escrow Settlement, AegisGate Guard & DAO Dispute Arbitration)",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "start": "node --import tsx src/server.ts",
+    "typecheck": "node ./node_modules/typescript/bin/tsc --noEmit",
+    "test": "node --import tsx --test tests/skillswap.test.ts",
+    "test:e2e": "node --import tsx ../../scripts/verify-4-platform-e2e.ts"
+  },
+  "dependencies": {
+    "pg": "^8.16.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.29",
+    "@types/pg": "^8.15.0",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3"
+  }
+}

@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --nexus-bg: #f8f9fa;
+  --nexus-surface: #ffffff;
+  --nexus-surface-alt: #f1f3f4;
+  --nexus-border: #dadce0;
+  --nexus-ink: #202124;
+  --nexus-ink-muted: #5f6368;
+  --nexus-blue: #1a73e8;
+  --nexus-blue-hover: #1557b0;
+  --nexus-blue-soft: #e8f0fe;
+  --nexus-green: #137333;
+  --nexus-green-soft: #e6f4ea;
+  --nexus-red: #d93025;
+  --nexus-red-soft: #fce8e6;
+  --nexus-amber: #b06000;
+  --nexus-amber-soft: #fef7e0;
+}
+
+html,
+body {
+  background-color: var(--nexus-bg);
+  color: var(--nexus-ink);
+  min-height: 100vh;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+.nexus-card {
+  background-color: var(--nexus-surface);
+  border: 1px solid var(--nexus-border);
+  box-shadow: 0 1px 2px rgba(60, 64, 67, 0.08), 0 1px 3px 1px rgba(60, 64, 67, 0.04);
+}
+
+.nexus-card-subtle {
+  background-color: var(--nexus-surface);
+  border: 1px solid var(--nexus-border);
+}

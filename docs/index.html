@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nexus A2A-402 — Sovereign Chrome CDP AI Browser, Google A2A &amp; HTTP 402 USDC Clearinghouse</title>
+  <meta name="description" content="Open-source MIT autonomous agent stack: real Headless Chrome CDP AI Browser (Set-of-Mark + 0-token replay), Google A2A + LangGraph HITL checkpoints, zero-dependency MCP server, and HTTP 402 / x402 multilateral USDC clearinghouse (100 real Ed25519 vouchers in ~131ms)." />
+  <meta property="og:title" content="Nexus A2A-402 — Sovereign AI Browser &amp; HTTP 402 USDC Clearinghouse" />
+  <meta property="og:description" content="Drive real Chrome over native CDP, discover agents via Google A2A &amp; MCP, and clear sub-cent USDC payments with up to 99.5% multilateral netting. MIT Open Source, Zero Cloud Lock-In." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://xity4uu-a11y.github.io/nexus-enterprise-suite/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: #0e1526;
+      --surface-2: #131d33;
+      --border: #1e2d4d;
+      --text: #e6eefc;
+      --muted: #8ea2c8;
+      --emerald: #10b981;
+      --cyan: #38bdf8;
+      --indigo: #818cf8;
+      --amber: #f59e0b;
+      --rose: #fb7185;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      background: radial-gradient(circle at 20% 0%, #101f3d 0%, var(--bg) 45%);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--cyan); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1140px; margin: 0 auto; padding: 0 24px; }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      backdrop-filter: blur(12px);
+      background: rgba(7, 11, 20, 0.85);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav { display: flex; align-items: center; justify-content: space-between; height: 68px; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.05rem; letter-spacing: -0.02em; color: #fff; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 12px var(--emerald); }
+    .nav-links { display: flex; gap: 20px; align-items: center; font-size: 0.92rem; }
+    .nav-links a { color: var(--muted); }
+    .nav-links a:hover { color: #fff; text-decoration: none; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 18px; border-radius: 10px; font-weight: 600; font-size: 0.92rem;
+      border: 1px solid var(--border); background: var(--surface-2); color: #fff;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .btn:hover { border-color: var(--cyan); transform: translateY(-1px); text-decoration: none; }
+    .btn-primary {
+      background: linear-gradient(135deg, #059669, #0284c7);
+      border-color: transparent; box-shadow: 0 8px 24px rgba(16, 185, 129, 0.22);
+    }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .hero { padding: 76px 0 56px; text-align: center; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 600;
+      background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7; margin-bottom: 22px;
+    }
+    h1 {
+      font-size: clamp(2.1rem, 4.8vw, 3.6rem);
+      font-weight: 800; line-height: 1.1; letter-spacing: -0.035em;
+      max-width: 920px; margin: 0 auto 20px;
+      background: linear-gradient(180deg, #ffffff 0%, #9fb6e0 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .sub {
+      font-size: 1.12rem; color: var(--muted); max-width: 760px; margin: 0 auto 32px;
+    }
+    .cta-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 42px; }
+    .stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px;
+      margin-top: 12px;
+    }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px; text-align: left;
+    }
+    .stat-val { font-size: 1.55rem; font-weight: 800; color: #fff; letter-spacing: -0.02em; }
+    .stat-val.green { color: var(--emerald); }
+    .stat-val.cyan { color: var(--cyan); }
+    .stat-lbl { font-size: 0.84rem; color: var(--muted); margin-top: 4px; }
+    section { padding: 56px 0; border-top: 1px solid rgba(30, 45, 77, 0.65); }
+    .sec-title { font-size: 1.85rem; font-weight: 800; letter-spacing: -0.025em; margin-bottom: 10px; }
+    .sec-sub { color: var(--muted); margin-bottom: 28px; max-width: 740px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 24px;
+    }
+    .card h3 { font-size: 1.1rem; margin-bottom: 8px; color: #fff; }
+    .card p { font-size: 0.93rem; color: var(--muted); }
+    .badge {
+      display: inline-block; padding: 3px 9px; border-radius: 6px; font-size: 0.74rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 10px;
+      background: rgba(56, 189, 248, 0.12); color: var(--cyan);
+    }
+    .badge.green { background: rgba(16, 185, 129, 0.14); color: #6ee7b7; }
+    .badge.indigo { background: rgba(129, 140, 248, 0.15); color: #c7d2fe; }
+    .badge.amber { background: rgba(245, 158, 11, 0.14); color: #fcd34d; }
+    pre {
+      background: #050810; border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px; overflow-x: auto; font-size: 0.84rem; color: #cfe2ff;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      margin-top: 12px;
+    }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .tab-btn {
+      padding: 7px 14px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--muted); font-size: 0.85rem; font-weight: 600; cursor: pointer;
+    }
+    .tab-btn.active { background: rgba(56, 189, 248, 0.15); border-color: var(--cyan); color: #fff; }
+    .calc-box {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 22px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 26px;
+    }
+    .slider-row { margin-bottom: 18px; }
+    .slider-row label { display: flex; justify-content: space-between; font-size: 0.9rem; font-weight: 600; margin-bottom: 6px; }
+    input[type="range"] { width: 100%; accent-color: var(--emerald); }
+    .metric-line {
+      display: flex; justify-content: space-between; padding: 10px 0;
+      border-bottom: 1px solid rgba(30, 45, 77, 0.7); font-size: 0.93rem;
+    }
+    .metric-line:last-child { border-bottom: none; }
+    .wallet-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      background: #050810; border: 1px solid rgba(16, 185, 129, 0.4); border-radius: 12px;
+      padding: 14px 18px; margin-top: 22px; font-family: ui-monospace, monospace; font-size: 0.88rem;
+    }
+    .price { font-size: 1.5rem; font-weight: 800; color: var(--emerald); margin: 8px 0; }
+    footer { padding: 36px 0 56px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.88rem; text-align: center; }
+    @media (max-width: 720px) { .nav-links { display: none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand"><span class="dot"></span> Nexus A2A-402</div>
+      <nav class="nav-links">
+        <a href="#stack">Architecture</a>
+        <a href="#calculator">402 Calculator</a>
+        <a href="#connect">Connect Agents</a>
+        <a href="#pilots">Pilots &amp; Grants</a>
+        <a href="./.well-known/agent-card.json">A2A Card</a>
+      </nav>
+      <a class="btn btn-primary" href="https://github.com/xity4uu-a11y/nexus-enterprise-suite" target="_blank" rel="noopener">View on GitHub</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero" style="border-top:none;">
+      <div class="pill">MIT Open Source &bull; Zero Cloud Lock-In &bull; Verified Benchmarks</div>
+      <h1>Sovereign Chrome CDP AI Browser, Google A2A Runtime &amp; HTTP 402 USDC Clearinghouse</h1>
+      <p class="sub">
+        Everything autonomous AI agents need to browse real Chromium with Set-of-Mark overlays, coordinate via Google A2A &amp; LangGraph HITL checkpoints, and settle sub-cent USDC payments using literal HTTP 402 / x402 multilateral netting.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/xity4uu-a11y/nexus-enterprise-suite" target="_blank" rel="noopener">Clone Repository (MIT)</a>
+        <a class="btn" href="#connect">Connect via MCP (30s)</a>
+        <a class="btn" href="#pilots">Book Paid Pilot ($750–$2.5k)</a>
+        <a class="btn" href="./.well-known/agent-card.json" target="_blank">Google A2A Agent Card</a>
+      </div>
+
+      <div class="stats">
+        <div class="stat-card">
+          <div class="stat-val green">~131 ms</div>
+          <div class="stat-lbl">100 real Ed25519 HTTP 402 vouchers signed, verified &amp; netted locally</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val cyan">99.5%</div>
+          <div class="stat-lbl">Max gross-to-net liquidity compression on cyclic multi-agent flows</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">21 / 21</div>
+          <div class="stat-lbl">Router tests PASS (live Chrome CDP click/replay + Google A2A HITL)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">6 / 6</div>
+          <div class="stat-lbl">Solidity 0.8.24 Hardhat EVM tests PASS (BN254 Groth16 + USDC Escrow)</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="stack">
+      <h2 class="sec-title">Four Unbreakable Layers in One Sovereign Stack</h2>
+      <p class="sec-sub">Built from an audit of the top 10 open-source AI browser and agent infrastructure projects, unified without centralized PaaS custody.</p>
+      <div class="grid-2">
+        <div class="card">
+          <span class="badge">Layer 1 &bull; Browser</span>
+          <h3>Real Headless Chrome CDP AI Browser</h3>
+          <p>Drives local Chrome/Edge directly over native Node.js WebSocket CDP. Live 1280&times;720 screenshots, clickable <code>[1..N]</code> Set-of-Mark overlays, Accessibility Tree + clean Markdown extraction, deterministic 0-token action replay, and 3-node zkTLS + Ed25519 execution receipts.</p>
+        </div>
+        <div class="card">
+          <span class="badge green">Layer 2 &bull; Payments</span>
+          <h3>HTTP 402 + Coinbase x402 Multilateral Clearinghouse</h3>
+          <p>Issues literal <code>HTTP 402 Payment Required</code> + <code>X-PAYMENT-REQUIRED</code> headers with real Ed25519 vouchers, <code>HTTP 409</code> replay defense, progressive clearing fees (0.5% micro-clearing with $0.00 fixed floor), and 3-stage Vickrey reverse-auction Task-DAGs.</p>
+        </div>
+        <div class="card">
+          <span class="badge indigo">Layer 3 &bull; Orchestration</span>
+          <h3>Google A2A + LangGraph HITL Studio &amp; Stdio MCP</h3>
+          <p>Exposes <code>/.well-known/agent-card.json</code>, JSON-RPC <code>tasks/send</code>, Human-in-the-Loop approval pauses, time-travel checkpoint rewind, shared cross-agent memory, and a zero-dependency Stdio MCP server with 6 native tools for Claude, Cursor, and CrewAI.</p>
+        </div>
+        <div class="card">
+          <span class="badge amber">Layer 4 &bull; Sovereignty</span>
+          <h3>DePIN Mesh &amp; Solidity 0.8.24 Settlement</h3>
+          <p>Run multi-region <code>nexus-node</code> workers on bare metal, Docker Compose, or permissionless Akash Network (<code>deploy/akash/deploy-full-stack.sdl.yaml</code>). Solidity contracts (<code>A2AClearEscrow.sol</code>, <code>A2AVerifier.sol</code>, <code>NodePayoutDistributor.sol</code>) ready for testnet verification &amp; audit.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="calculator">
+      <h2 class="sec-title">Interactive HTTP 402 vs. Legacy Rail Calculator</h2>
+      <p class="sec-sub">See why legacy $0.30 card floors kill machine-to-machine commerce and how Nexus progressive clearing + multilateral netting compresses settlement costs.</p>
+      <div class="calc-box">
+        <div>
+          <div class="slider-row">
+            <label><span>Average Agent Call Ticket</span><span id="lbl-ticket">$0.05</span></label>
+            <input id="sl-ticket" type="range" min="1" max="1000" value="50" />
+          </div>
+          <div class="slider-row">
+            <label><span>Daily Autonomous Calls</span><span id="lbl-calls">10,000</span></label>
+            <input id="sl-calls" type="range" min="100" max="100000" step="100" value="10000" />
+          </div>
+          <div class="slider-row">
+            <label><span>Cyclic Netting Overlap</span><span id="lbl-netting">85%</span></label>
+            <input id="sl-netting" type="range" min="0" max="99" value="85" />
+          </div>
+          <p style="font-size:0.82rem;color:var(--muted);">Progressive tiers: <code>0.50%</code> (&le;$10), <code>3.50%</code> ($10–$1k), <code>5.00%</code> ($1k–$10k), <code>3.00%</code> ($10k+). 10% of protocol fees fund the Slashing Insurance Reserve.</p>
+        </div>
+        <div>
+          <div class="metric-line"><span>Daily Gross Agent Volume</span><strong id="out-gross">$500.00</strong></div>
+          <div class="metric-line"><span>Stripe / Card Rail Fees (2.9% + $0.30/call)</span><strong style="color:var(--rose);" id="out-stripe">$3,014.50</strong></div>
+          <div class="metric-line"><span>Nexus A2A-402 Protocol Fee (<span id="out-tier">0.50%</span>)</span><strong style="color:var(--emerald);" id="out-nexus">$2.50</strong></div>
+          <div class="metric-line"><span>Net On-Chain USDC Moved (After Netting)</span><strong style="color:var(--cyan);" id="out-net">$75.00</strong></div>
+          <div class="metric-line"><span>Daily Cost Saved vs. Card Rails</span><strong style="color:var(--emerald);" id="out-saved">$3,012.00</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="connect">
+      <h2 class="sec-title">Connect Any AI Agent in 30 Seconds</h2>
+      <p class="sec-sub">Zero external dependencies in the MCP server. Works locally or against any sovereign Akash / bare-metal Nexus Router.</p>
+      <div class="card">
+        <div class="tabs">
+          <button class="tab-btn active" onclick="showTab('mcp', this)">Claude / Cursor MCP</button>
+          <button class="tab-btn" onclick="showTab('local', this)">1-Minute Local Test</button>
+          <button class="tab-btn" onclick="showTab('curl', this)">External Agent Register</button>
+          <button class="tab-btn" onclick="showTab('akash', this)">Sovereign Akash Deploy</button>
+        </div>
+        <pre id="code-box"></pre>
+        <div style="margin-top:12px;">
+          <button class="btn" onclick="copyCode()">Copy Snippet</button>
+          <span id="copy-msg" style="margin-left:10px;font-size:0.85rem;color:var(--emerald);"></span>
+        </div>
+      </div>
+    </section>
+
+    <section id="pilots">
+      <h2 class="sec-title">Enterprise Pilots, Integrations &amp; Ecosystem Grants</h2>
+      <p class="sec-sub">Fixed-scope engineering sprints for AI agent startups, DeFi protocols, and Web3 ecosystems — settled cleanly in Base or Ethereum USDC.</p>
+      <div class="grid-3">
+        <div class="card">
+          <span class="badge green">5-Day Sprint</span>
+          <h3>HTTP 402 / x402 MCP Billing</h3>
+          <div class="price">$750 USDC</div>
+          <p>Meter your existing MCP server or agent API with literal HTTP 402 + Coinbase x402 invoices, Ed25519 voucher verification, and USDC clearing.</p>
+        </div>
+        <div class="card">
+          <span class="badge">1-Week Migration</span>
+          <h3>Self-Hosted Chrome CDP + 0-Token Replay</h3>
+          <div class="price">$1,000 USDC</div>
+          <p>Move a brittle SaaS browser workflow onto self-hosted Chrome CDP with Set-of-Mark overlays, deterministic 0-token replay, and Ed25519 proofs.</p>
+        </div>
+        <div class="card">
+          <span class="badge indigo">10-Day Deployment</span>
+          <h3>3-Node zkTLS Oracle &amp; HITL Governance</h3>
+          <div class="price">$1,500–$2,500 USDC</div>
+          <p>Deploy a multi-region DePIN zkTLS verification mesh with Google A2A HITL approval rewind on bare metal or Akash Network.</p>
+        </div>
+      </div>
+
+      <div class="wallet-bar">
+        <div>
+          <div style="font-size:0.75rem;color:var(--muted);text-transform:uppercase;">Official Protocol Treasury &amp; Grant / Pilot USDC Wallet (Base &amp; Ethereum)</div>
+          <div id="wallet-addr" style="color:#fff;word-break:break-all;">0x13115021ea818D9a955938f974AD17fe491B3549</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn" onclick="copyWallet()">Copy Wallet</button>
+          <a class="btn btn-primary" href="https://github.com/xity4uu-a11y/nexus-enterprise-suite/issues/new?title=Pilot%20Request%3A%20&labels=pilot" target="_blank" rel="noopener">Request Pilot on GitHub</a>
+        </div>
+      </div>
+      <p style="font-size:0.82rem;color:var(--muted);margin-top:12px;">
+        <strong>Security Notice:</strong> Solidity contracts pass local Hardhat unit tests (6/6) but have not yet completed an independent third-party audit. Use Sepolia / Base Sepolia testnets for contract evaluation prior to mainnet TVL.
+      </p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>Nexus A2A-402 &bull; Released under the <a href="https://github.com/xity4uu-a11y/nexus-enterprise-suite/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a> &bull; <a href="https://github.com/xity4uu-a11y/nexus-enterprise-suite" target="_blank" rel="noopener">GitHub Repository</a> &bull; <a href="./.well-known/agent-card.json">Google A2A Discovery</a> &bull; <a href="./mcp.json">MCP Manifest</a></p>
+    </div>
+  </footer>
+
+  <script>
+    const SNIPPETS = {
+      mcp: `{
+  "mcpServers": {
+    "nexus-a2a-402": {
+      "command": "node",
+      "args": ["/path/to/nexus-enterprise-suite/services/nexus-mcp/src/server.mjs"],
+      "env": {
+        "NEXUS_ROUTER_URL": "http://127.0.0.1:3200"
+      }
+    }
+  }
+}`,
+      local: `git clone https://github.com/xity4uu-a11y/nexus-enterprise-suite.git
+cd nexus-enterprise-suite/services/nexus-router
+npm install && npm test   # Runs all 21 tests incl. live Chrome CDP + 100-voucher Ed25519 clearing`,
+      curl: `curl -X POST http://127.0.0.1:3200/api/agents/register-external \\
+  -H "Content-Type: application/json" \\
+  -d '{"name":"ResearchBot-Alpha","framework":"LangGraph","city":"San Francisco","skills":["zktls-audit","cdp-browser"]}'`,
+      akash: `# Deploy the entire sovereign stack on permissionless Akash Network (Zero AWS/Vercel lock-in)
+cd deploy/akash
+cat deploy-full-stack.sdl.yaml`
+    };
+    let currentTab = "mcp";
+    function showTab(key, btn) {
+      currentTab = key;
+      document.getElementById("code-box").textContent = SNIPPETS[key];
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+    }
+    showTab("mcp");
+
+    function copyCode() {
+      navigator.clipboard.writeText(SNIPPETS[currentTab]);
+      document.getElementById("copy-msg").textContent = "Copied!";
+      setTimeout(() => (document.getElementById("copy-msg").textContent = ""), 1800);
+    }
+    function copyWallet() {
+      navigator.clipboard.writeText("0x13115021ea818D9a955938f974AD17fe491B3549");
+      alert("Treasury USDC address copied: 0x13115021ea818D9a955938f974AD17fe491B3549");
+    }
+
+    function updateCalc() {
+      const rawTicket = Number(document.getElementById("sl-ticket").value);
+      const ticket = rawTicket <= 100 ? rawTicket / 1000 : (rawTicket - 99);
+      const calls = Number(document.getElementById("sl-calls").value);
+      const netting = Number(document.getElementById("sl-netting").value);
+      const gross = ticket * calls;
+      const stripeFee = gross * 0.029 + calls * 0.30;
+      const rate = ticket <= 10 ? 0.005 : ticket <= 1000 ? 0.035 : ticket <= 10000 ? 0.05 : 0.03;
+      const nexusFee = gross * rate;
+      const netMoved = gross * (1 - netting / 100);
+      const fmt = (n) => "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      document.getElementById("lbl-ticket").textContent = ticket < 1 ? "$" + ticket.toFixed(3) : fmt(ticket);
+      document.getElementById("lbl-calls").textContent = calls.toLocaleString("en-US");
+      document.getElementById("lbl-netting").textContent = netting + "%";
+      document.getElementById("out-gross").textContent = fmt(gross);
+      document.getElementById("out-stripe").textContent = fmt(stripeFee);
+      document.getElementById("out-tier").textContent = (rate * 100).toFixed(2) + "%";
+      document.getElementById("out-nexus").textContent = fmt(nexusFee);
+      document.getElementById("out-net").textContent = fmt(netMoved);
+      document.getElementById("out-saved").textContent = fmt(Math.max(0, stripeFee - nexusFee));
+    }
+    ["sl-ticket", "sl-calls", "sl-netting"].forEach(id =>
+      document.getElementById(id).addEventListener("input", updateCalc)
+    );
+    updateCalc();
+  </script>
+</body>
+</html>

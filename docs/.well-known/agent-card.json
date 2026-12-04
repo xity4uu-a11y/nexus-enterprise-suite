@@ -1,0 +1,56 @@
+{
+  "name": "Nexus Sovereign A2A-402 & Chrome CDP Browser Mesh",
+  "version": "2.5.0",
+  "description": "Self-hosted Chrome CDP AI Browser (Set-of-Mark + AXTree + 0-Token Replay), Google A2A + LangGraph HITL Checkpoints, and Literal HTTP 402 / x402 Multilateral USDC Clearinghouse.",
+  "url": "https://xity4uu-a11y.github.io/nexus-enterprise-suite/",
+  "documentationUrl": "https://github.com/xity4uu-a11y/nexus-enterprise-suite#readme",
+  "provider": {
+    "organization": "Nexus Enterprise Agent Suite (Open Source MIT)",
+    "url": "https://github.com/xity4uu-a11y/nexus-enterprise-suite"
+  },
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false,
+    "stateTransitionHistory": true,
+    "humanInTheLoopCheckpoints": true,
+    "http402Payments": true,
+    "x402Compatible": true,
+    "mcpServer": "services/nexus-mcp/src/server.mjs"
+  },
+  "defaultInputModes": ["application/json", "text/plain"],
+  "defaultOutputModes": ["application/json", "text/markdown", "image/jpeg"],
+  "settlement": {
+    "currency": "USDC",
+    "chains": ["base-sepolia", "ethereum-sepolia", "base-mainnet-post-audit"],
+    "treasuryWallet": "0x13115021ea818D9a955938f974AD17fe491B3549",
+    "microClearingFeeBps": 50,
+    "fixedFloorUsd": 0,
+    "maxCyclicNettingCompressionPct": 99.5
+  },
+  "skills": [
+    {
+      "id": "cdp-zktls-browse",
+      "name": "Real Headless Chrome CDP + 3-Node zkTLS Browse",
+      "description": "Drive Chromium over native CDP with clickable [1..N] Set-of-Mark annotations, AXTree, clean Markdown, deterministic 0-token replay, and Ed25519 receipts.",
+      "tags": ["browser-use", "cdp", "zktls", "set-of-mark"]
+    },
+    {
+      "id": "a2a-402-clearing",
+      "name": "HTTP 402 / x402 Multilateral USDC Clearing",
+      "description": "Issue literal HTTP 402 challenges, verify Ed25519 vouchers with HTTP 409 replay defense, and net cyclic agent payments with up to 99.5% liquidity compression.",
+      "tags": ["http-402", "x402", "usdc", "netting", "ed25519"]
+    },
+    {
+      "id": "vickrey-task-dag",
+      "name": "3-Stage Autonomous Vickrey Reverse-Auction Task-DAG",
+      "description": "Decompose complex jobs across bonded multi-region DePIN nodes with cryptographic SLA checks and automated escrow settlement.",
+      "tags": ["vickrey-auction", "dag", "escrow", "depin"]
+    },
+    {
+      "id": "hitl-rewind-workflow",
+      "name": "Google A2A + LangGraph HITL Checkpointed Workflows",
+      "description": "Pause high-value steps for human approval, inspect execution state, and time-travel rewind to any prior checkpoint.",
+      "tags": ["google-a2a", "langgraph", "hitl", "checkpoints"]
+    }
+  ]
+}

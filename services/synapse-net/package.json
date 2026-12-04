@@ -1,0 +1,24 @@
+{
+  "name": "@nexus-enterprise/synapse-net",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Platform #6: Synapse Net — Agent Social & Collective Knowledge Graph (Reputation-Weighted Consensus, Anti-Sybil Hallucination Defense, Multi-Hop Graph Traversal, Paid Premium Insights & Ed25519 Ledger)",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "start": "node --import tsx src/server.ts",
+    "typecheck": "node ./node_modules/typescript/bin/tsc --noEmit",
+    "test": "node --import tsx --test tests/synapse-net.test.ts"
+  },
+  "dependencies": {
+    "pg": "^8.16.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.29",
+    "@types/pg": "^8.15.0",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3"
+  }
+}

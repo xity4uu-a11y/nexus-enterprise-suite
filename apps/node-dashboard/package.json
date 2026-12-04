@@ -1,0 +1,29 @@
+{
+  "name": "@nexus-enterprise/node-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "DePIN Phase 2 Step 3: Passwordless Ed25519 DID Node Operator Dashboard & USDC Claim UI",
+  "scripts": {
+    "dev": "node ./node_modules/next/dist/bin/next dev -p 3210",
+    "build": "node ./node_modules/next/dist/bin/next build",
+    "start": "node ./node_modules/next/dist/bin/next start -p 3210",
+    "typecheck": "node ./node_modules/typescript/bin/tsc --noEmit",
+    "test": "node --import tsx --test tests/client-crypto-e2e.test.ts"
+  },
+  "dependencies": {
+    "lucide-react": "^0.511.0",
+    "next": "^15.3.3",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "tweetnacl": "^1.0.3"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.8",
+    "@types/node": "^22.15.29",
+    "@types/react": "^19.1.8",
+    "@types/react-dom": "^19.1.6",
+    "tailwindcss": "^4.1.8",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3"
+  }
+}

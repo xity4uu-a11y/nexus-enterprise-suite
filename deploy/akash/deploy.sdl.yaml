@@ -1,0 +1,125 @@
+# ==============================================================================
+# Nexus Link DePIN — Phase 2 Akash Network SDL v2.0 Manifest (AWS-Free)
+# Deploys a production `nexus-node` decentralized browser worker onto Akash.
+#
+# Placement profiles included:
+#   - global    : Lowest-cost audited Akash providers worldwide (default)
+#   - frankfurt : EU-Central (Germany) providers for low-latency European agents
+#   - singapore : AP-South (Singapore) providers for low-latency APAC agents
+#   - us_east   : US-East providers for low-latency North American agents
+#
+# Use `./deploy-akash.sh --region <global|frankfurt|singapore|us-east>` to
+# populate operator identity & wallet safely without editing secrets into Git.
+# ==============================================================================
+version: "2.0"
+
+services:
+  nexus-node:
+    image: ghcr.io/xity4uu-a11y/nexus-node:v1.0.0
+    expose:
+      - port: 3201
+        as: 80
+        proto: tcp
+        to:
+          - global: true
+    env:
+      - NODE_ENV=production
+      - HOSTNAME=0.0.0.0
+      - NEXUS_NODE_PORT=3201
+      - NEXUS_ROUTER_URL=https://router.nexuslink.network
+      - NEXUS_NODE_REGION=eu-central
+      - NEXUS_NODE_COUNTRY=DE
+      - NEXUS_NODE_CITY=Frankfurt
+      - NEXUS_NODE_LAT=50.1109
+      - NEXUS_NODE_LON=8.6821
+      - NEXUS_HEARTBEAT_INTERVAL_MS=30000
+      - NEXUS_BOND_MICRO_USD=5000000000
+      - NEXUS_BOND_ADDRESS=__OPERATOR_EVM_WALLET__
+      - NEXUS_NODE_SEED_HEX=__OPERATOR_ED25519_SEED_HEX__
+      - NEXUS_CACHE_DIR=/var/lib/nexus-node/cache
+      - NEXUS_LOG_DIR=/var/lib/nexus-node/logs
+    params:
+      storage:
+        data:
+          mount: /var/lib/nexus-node
+          readOnly: false
+
+profiles:
+  compute:
+    nexus-node:
+      resources:
+        cpu:
+          units: 2.0
+        memory:
+          size: 4Gi
+        storage:
+          - size: 2Gi
+          - name: data
+            size: 20Gi
+            attributes:
+              persistent: true
+              class: beta3
+
+  placement:
+    global:
+      attributes:
+        host: akash
+      signedBy:
+        anyOf:
+          - akash1365yvmc4s7awdyj3n2sav7xfx76adc6dnmlx63
+          - akash18qa2a2ltfyvkyj0ggj3hkvuj6twzyumuaru9s4
+      pricing:
+        nexus-node:
+          # Max bid price per block (~6s) in uakt (1 AKT = 1,000,000 uakt).
+          # Alternative Noble IBC USDC denom on Akash mainnet:
+          # ibc/170C677610AC31DF0904FFE09CD3B5C657492170E7E52372E48756B71E56F2F1
+          denom: uakt
+          amount: 10000
+
+    frankfurt:
+      attributes:
+        host: akash
+        location-region: eu-central
+        country: de
+      signedBy:
+        anyOf:
+          - akash1365yvmc4s7awdyj3n2sav7xfx76adc6dnmlx63
+          - akash18qa2a2ltfyvkyj0ggj3hkvuj6twzyumuaru9s4
+      pricing:
+        nexus-node:
+          denom: uakt
+          amount: 12000
+
+    singapore:
+      attributes:
+        host: akash
+        location-region: ap-south
+        country: sg
+      signedBy:
+        anyOf:
+          - akash1365yvmc4s7awdyj3n2sav7xfx76adc6dnmlx63
+          - akash18qa2a2ltfyvkyj0ggj3hkvuj6twzyumuaru9s4
+      pricing:
+        nexus-node:
+          denom: uakt
+          amount: 12000
+
+    us_east:
+      attributes:
+        host: akash
+        location-region: us-east
+        country: us
+      signedBy:
+        anyOf:
+          - akash1365yvmc4s7awdyj3n2sav7xfx76adc6dnmlx63
+          - akash18qa2a2ltfyvkyj0ggj3hkvuj6twzyumuaru9s4
+      pricing:
+        nexus-node:
+          denom: uakt
+          amount: 12000
+
+deployment:
+  nexus-node:
+    global:
+      profile: nexus-node
+      count: 1

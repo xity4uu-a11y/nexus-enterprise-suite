@@ -1,0 +1,20 @@
+{
+  "name": "@nexus-enterprise/nexus-router",
+  "version": "1.0.0",
+  "private": true,
+  "description": "DePIN Phase 1: Decentralized Nexus Browser Router (Geo-Proximity Haversine Selection, TrustChain Reputation >500 Gate, Anti-Sybil PoPA + Stake Scoring, 3-Node Consensus, Response Cache & Automated Malicious-Node Slashing)",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "start": "node --import tsx src/server.ts",
+    "typecheck": "node ./node_modules/typescript/bin/tsc --noEmit",
+    "test": "node --import tsx --test tests/depin-5node.test.ts tests/usdc-economics.test.ts tests/decentralized-feed.test.ts tests/clearinghouse.test.ts tests/social-network.test.ts tests/cdp-a2a.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.29",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "name": "@nexus-enterprise/depin-contracts",
+  "version": "1.0.0",
+  "private": true,
+  "description": "DePIN Phase 3: A2AVerifier, A2AClearEscrow (Circle USDC 99.5%/0.5%) & NodePayoutDistributor (Solidity 0.8.24 + Hardhat)",
+  "scripts": {
+    "compile": "node ./node_modules/hardhat/internal/cli/cli.js compile",
+    "test": "node ./node_modules/hardhat/internal/cli/cli.js test",
+    "deploy:local": "node ./node_modules/hardhat/internal/cli/cli.js run scripts/deploy-base-sepolia.ts",
+    "deploy:sepolia": "node ./node_modules/hardhat/internal/cli/cli.js run scripts/deploy-base-sepolia.ts --network sepolia",
+    "deploy:base-sepolia": "node ./node_modules/hardhat/internal/cli/cli.js run scripts/deploy-base-sepolia.ts --network baseSepolia",
+    "verify:sepolia-tx": "node ./node_modules/hardhat/internal/cli/cli.js run scripts/live-usdc-smoke.ts --network sepolia",
+    "verify:live-tx": "node ./node_modules/hardhat/internal/cli/cli.js run scripts/live-usdc-smoke.ts --network baseSepolia",
+    "verify:local-tx": "node ./node_modules/hardhat/internal/cli/cli.js run scripts/live-usdc-smoke.ts"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-chai-matchers": "^2.0.8",
+    "@nomicfoundation/hardhat-ethers": "^3.0.8",
+    "@nomicfoundation/hardhat-verify": "^2.0.12",
+    "@types/chai": "^4.3.20",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^22.15.29",
+    "chai": "^4.5.0",
+    "ethers": "^6.13.5",
+    "hardhat": "^2.22.18",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.8.3"
+  }
+}

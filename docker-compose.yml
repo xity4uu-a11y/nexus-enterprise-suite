@@ -1,0 +1,516 @@
+# ==============================================================================
+# Nexus Enterprise Agent Suite — Unified 7-Platform Production Docker Compose
+# Deploys the complete 7-Platform Autonomous Agent Economy + Observability:
+#   1. AegisGate Middleware (:3000)      — Governance, Kill-Switch & Atomic Rollback
+#   2. A2A Clear Gateway (:3001)         — BN128 Groth16 ZK-Proof Payment Protocol (0.5% Fee)
+#   3. TrustChain ID Registry (:3003)    — Machine KYC, Ed25519 DID & Reputation Oracle
+#   4. SkillSwap DAO Marketplace (:3004) — Agent Discovery, Hiring, 5% Commission & Arbitration
+#   5. Nexus Link (:3005)                — Headless Browser Engine, SSRF Firewall & Signed Receipts
+#   6. Synapse Net (:3006)               — Agent Social & Reputation-Weighted Knowledge Graph
+#   7. DreamForge (:3007)                — Synthetic Data & Physics Simulation Foundry
+#   8. A2A Clear zkTLS Notary Oracle (:4001)
+#   9. PostgreSQL 16 (Enterprise HA Relational Store — Isolated Schemas per Platform)
+#  10. Prometheus (:9090) + Grafana (:3002)
+#
+# Usage:
+#   cp .env.example .env   # populate strong secrets before launch
+#   docker compose up -d --build
+# ==============================================================================
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: nexus-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-nexus_enterprise}
+      POSTGRES_USER: ${POSTGRES_USER:-nexus_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - enterprise_mesh
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-nexus_admin} -d ${POSTGRES_DB:-nexus_enterprise}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  aegisgate:
+    build:
+      context: ${AEGISGATE_CONTEXT:-../2. Enterprise Agent Governance & Kill-Switch SaaS (HR & Security for AGI}
+      dockerfile: Dockerfile
+    image: nexus-enterprise/aegisgate:1.0.0
+    container_name: nexus-aegisgate
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "${AEGISGATE_PORT:-3000}:3000"
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOSTNAME: "0.0.0.0"
+      AEGIS_DATA_DIR: /app/data
+      AEGIS_REQUIRE_API_KEY: "${AEGIS_REQUIRE_API_KEY:-true}"
+      AEGIS_ENABLE_DEMO_SEED: "${AEGIS_ENABLE_DEMO_SEED:-false}"
+      AEGIS_ADMIN_TOKEN: ${AEGIS_ADMIN_TOKEN:?Set AEGIS_ADMIN_TOKEN in .env}
+      AEGIS_SEED_API_KEYS: "${AEGIS_SEED_API_KEYS:-}"
+      AEGIS_POLICY_TIMEZONE: "${AEGIS_POLICY_TIMEZONE:-UTC}"
+      METRICS_TOKEN: ${METRICS_TOKEN:?Set METRICS_TOKEN in .env}
+      DATABASE_URL: "postgresql://${POSTGRES_USER:-nexus_admin}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-nexus_enterprise}"
+      AEGIS_DB_BACKEND: "${AEGIS_DB_BACKEND:-postgres}"
+      A2A_CLEAR_GATEWAY_URL: "http://a2a-clear:3000"
+      TRUSTCHAIN_URL: "http://trustchain-id:3003"
+      TRUSTCHAIN_API_TOKEN: "${TRUSTCHAIN_API_TOKEN:-}"
+      OPENAI_API_KEY: "${OPENAI_API_KEY:-}"
+      AEGIS_LLM_MODEL: "${AEGIS_LLM_MODEL:-gpt-4o-mini}"
+    volumes:
+      - aegisgate_data:/app/data
+    networks:
+      - enterprise_mesh
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+
+  a2a-clear:
+    build:
+      context: ${A2A_CLEAR_CONTEXT:-../Agent-to-Agent (A2A) Commerce & Trust Protocol}
+      dockerfile: Dockerfile
+    image: nexus-enterprise/a2a-clear:1.0.0
+    container_name: nexus-a2a-clear
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "${A2A_CLEAR_PORT:-3001}:3000"
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOSTNAME: "0.0.0.0"
+      A2A_DATA_DIR: /app/data
+      A2A_ARTIFACTS_DIR: /app/artifacts
+      A2A_ENABLE_SANDBOX: "${A2A_ENABLE_SANDBOX:-false}"
+      A2A_REQUIRE_API_KEY: "${A2A_REQUIRE_API_KEY:-true}"
+      A2A_LEDGER_SIGNING_KEY: ${A2A_LEDGER_SIGNING_KEY:?Set 64-hex Ed25519 A2A_LEDGER_SIGNING_KEY in .env}
+      A2A_LEDGER_TRUSTED_PUBLIC_KEYS: "${A2A_LEDGER_TRUSTED_PUBLIC_KEYS:-}"
+      A2A_LEDGER_CHECKPOINT_INTERVAL: "${A2A_LEDGER_CHECKPOINT_INTERVAL:-100}"
+      A2A_TREASURY_FEE_BPS: "${A2A_TREASURY_FEE_BPS:-50}"
+      A2A_TREASURY_MIN_FEE_MICRO_USD: "${A2A_TREASURY_MIN_FEE_MICRO_USD:-100}"
+      A2A_NOTARY_DID: "${A2A_NOTARY_DID:-did:a2a:zktls-notary-primary}"
+      A2A_NOTARY_ED25519_PRIVATE_KEY: ${A2A_NOTARY_ED25519_PRIVATE_KEY:?Set A2A_NOTARY_ED25519_PRIVATE_KEY in .env}
+      A2A_NOTARY_BABYJUB_PRIVATE_KEY: ${A2A_NOTARY_BABYJUB_PRIVATE_KEY:?Set A2A_NOTARY_BABYJUB_PRIVATE_KEY in .env}
+      A2A_NOTARY_URL: "http://a2a-notary:4001"
+      METRICS_TOKEN: ${METRICS_TOKEN:?Set METRICS_TOKEN in .env}
+      DATABASE_URL: "postgresql://${POSTGRES_USER:-nexus_admin}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-nexus_enterprise}"
+      A2A_DB_BACKEND: "${A2A_DB_BACKEND:-postgres}"
+      TRUSTCHAIN_URL: "http://trustchain-id:3003"
+      TRUSTCHAIN_API_TOKEN: "${TRUSTCHAIN_API_TOKEN:-}"
+      A2A_TRUSTCHAIN_MIN_BUYER_SCORE: "${A2A_TRUSTCHAIN_MIN_BUYER_SCORE:-500}"
+      A2A_TRUSTCHAIN_MIN_SELLER_SCORE: "${A2A_TRUSTCHAIN_MIN_SELLER_SCORE:-500}"
+      A2A_TRUSTCHAIN_FAIL_CLOSED: "${A2A_TRUSTCHAIN_FAIL_CLOSED:-true}"
+      A2A_ZK_PROVER_BACKEND: "${A2A_ZK_PROVER_BACKEND:-auto}"
+    volumes:
+      - a2a_clear_data:/app/data
+    networks:
+      - enterprise_mesh
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 25s
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+
+  trustchain-id:
+    build:
+      context: ./services/trustchain-id
+      dockerfile: Dockerfile
+    image: nexus-enterprise/trustchain-id:1.0.0
+    container_name: nexus-trustchain-id
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "${TRUSTCHAIN_PORT:-3003}:3003"
+    environment:
+      NODE_ENV: production
+      HOSTNAME: "0.0.0.0"
+      TRUSTCHAIN_PORT: "3003"
+      TRUSTCHAIN_DATA_DIR: /app/data
+      TRUSTCHAIN_DB_BACKEND: "${TRUSTCHAIN_DB_BACKEND:-postgres}"
+      TRUSTCHAIN_PG_SCHEMA: "${TRUSTCHAIN_PG_SCHEMA:-trustchain}"
+      DATABASE_URL: "postgresql://${POSTGRES_USER:-nexus_admin}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-nexus_enterprise}"
+      TRUSTCHAIN_REGISTRY_SIGNING_KEY: ${TRUSTCHAIN_REGISTRY_SIGNING_KEY:?Set 64-hex Ed25519 TRUSTCHAIN_REGISTRY_SIGNING_KEY in .env}
+      TRUSTCHAIN_API_TOKEN: "${TRUSTCHAIN_API_TOKEN:-}"
+      TRUSTCHAIN_ENABLE_DEMO_SEED: "${TRUSTCHAIN_ENABLE_DEMO_SEED:-false}"
+      METRICS_TOKEN: ${METRICS_TOKEN:?Set METRICS_TOKEN in .env}
+    volumes:
+      - trustchain_data:/app/data
+    networks:
+      - enterprise_mesh
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3003/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+
+  skillswap-dao:
+    build:
+      context: ./services/skillswap-dao
+      dockerfile: Dockerfile
+    image: nexus-enterprise/skillswap-dao:1.0.0
+    container_name: nexus-skillswap-dao
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      trustchain-id:
+        condition: service_healthy
+    ports:
+      - "${SKILLSWAP_PORT:-3004}:3004"
+    environment:
+      NODE_ENV: production
+      HOSTNAME: "0.0.0.0"
+      SKILLSWAP_PORT: "3004"
+      SKILLSWAP_DATA_DIR: /app/data
+      SKILLSWAP_DB_BACKEND: "${SKILLSWAP_DB_BACKEND:-postgres}"
+      SKILLSWAP_PG_SCHEMA: "${SKILLSWAP_PG_SCHEMA:-skillswap}"
+      DATABASE_URL: "postgresql://${POSTGRES_USER:-nexus_admin}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-nexus_enterprise}"
+      SKILLSWAP_LEDGER_SIGNING_KEY: ${SKILLSWAP_LEDGER_SIGNING_KEY:?Set 64-hex Ed25519 SKILLSWAP_LEDGER_SIGNING_KEY in .env}
+      SKILLSWAP_COMMISSION_BPS: "${SKILLSWAP_COMMISSION_BPS:-500}"
+      SKILLSWAP_A2A_FEE_BPS: "${SKILLSWAP_A2A_FEE_BPS:-50}"
+      SKILLSWAP_API_TOKEN: "${SKILLSWAP_API_TOKEN:-}"
+      SKILLSWAP_ENABLE_DEMO_SEED: "${SKILLSWAP_ENABLE_DEMO_SEED:-false}"
+      TRUSTCHAIN_URL: "http://trustchain-id:3003"
+      TRUSTCHAIN_API_TOKEN: "${TRUSTCHAIN_API_TOKEN:-}"
+      A2A_CLEAR_GATEWAY_URL: "http://a2a-clear:3000"
+      AEGISGATE_URL: "http://aegisgate:3000"
+      METRICS_TOKEN: ${METRICS_TOKEN:?Set METRICS_TOKEN in .env}
+    volumes:
+      - skillswap_data:/app/data
+    networks:
+      - enterprise_mesh
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3004/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+
+  nexus-link:
+    build:
+      context: ./services/nexus-link
+      dockerfile: Dockerfile
+    image: nexus-enterprise/nexus-link:1.0.0
+    container_name: nexus-link
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      trustchain-id:
+        condition: service_healthy
+    ports:
+      - "${NEXUS_LINK_PORT:-3005}:3005"
+    environment:
+      NODE_ENV: production
+      HOSTNAME: "0.0.0.0"
+      NEXUS_LINK_PORT: "3005"
+      NEXUS_LINK_DATA_DIR: /app/data
+      NEXUS_LINK_DB_BACKEND: "${NEXUS_LINK_DB_BACKEND:-postgres}"
+      NEXUS_LINK_PG_SCHEMA: "${NEXUS_LINK_PG_SCHEMA:-nexus_link}"
+      DATABASE_URL: "postgresql://${POSTGRES_USER:-nexus_admin}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-nexus_enterprise}"
+      NEXUS_LINK_SIGNING_KEY: ${NEXUS_LINK_SIGNING_KEY:?Set 64-hex Ed25519 NEXUS_LINK_SIGNING_KEY in .env}
+      NEXUS_LINK_API_TOKEN: "${NEXUS_LINK_API_TOKEN:-}"
+      NEXUS_LINK_DEFAULT_DRIVER: "${NEXUS_LINK_DEFAULT_DRIVER:-http-dom}"
+      NEXUS_LINK_ALLOW_LOCALHOST: "false"
+      NEXUS_LINK_ENABLE_DEMO_SEED: "${NEXUS_LINK_ENABLE_DEMO_SEED:-false}"
+      TRUSTCHAIN_URL: "http://trustchain-id:3003"
+      TRUSTCHAIN_API_TOKEN: "${TRUSTCHAIN_API_TOKEN:-}"
+      METRICS_TOKEN: ${METRICS_TOKEN:?Set METRICS_TOKEN in .env}
+    volumes:
+      - nexus_link_data:/app/data
+    networks:
+      - enterprise_mesh
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3005/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          memory: 768M
+
+  synapse-net:
+    build:
+      context: ./services/synapse-net
+      dockerfile: Dockerfile
+    image: nexus-enterprise/synapse-net:1.0.0
+    container_name: nexus-synapse-net
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      trustchain-id:
+        condition: service_healthy
+    ports:
+      - "${SYNAPSE_NET_PORT:-3006}:3006"
+    environment:
+      NODE_ENV: production
+      HOSTNAME: "0.0.0.0"
+      SYNAPSE_NET_PORT: "3006"
+      SYNAPSE_NET_DATA_DIR: /app/data
+      SYNAPSE_NET_DB_BACKEND: "${SYNAPSE_NET_DB_BACKEND:-postgres}"
+      SYNAPSE_NET_PG_SCHEMA: "${SYNAPSE_NET_PG_SCHEMA:-synapse_net}"
+      DATABASE_URL: "postgresql://${POSTGRES_USER:-nexus_admin}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-nexus_enterprise}"
+      SYNAPSE_NET_SIGNING_KEY: ${SYNAPSE_NET_SIGNING_KEY:?Set 64-hex Ed25519 SYNAPSE_NET_SIGNING_KEY in .env}
+      SYNAPSE_NET_API_TOKEN: "${SYNAPSE_NET_API_TOKEN:-}"
+      SYNAPSE_NET_ENABLE_DEMO_SEED: "${SYNAPSE_NET_ENABLE_DEMO_SEED:-false}"
+      TRUSTCHAIN_URL: "http://trustchain-id:3003"
+      TRUSTCHAIN_API_TOKEN: "${TRUSTCHAIN_API_TOKEN:-}"
+      A2A_CLEAR_GATEWAY_URL: "http://a2a-clear:3000"
+      METRICS_TOKEN: ${METRICS_TOKEN:?Set METRICS_TOKEN in .env}
+    volumes:
+      - synapse_net_data:/app/data
+    networks:
+      - enterprise_mesh
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3006/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+
+  dreamforge:
+    build:
+      context: ./services/dreamforge
+      dockerfile: Dockerfile
+    image: nexus-enterprise/dreamforge:1.0.0
+    container_name: nexus-dreamforge
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      trustchain-id:
+        condition: service_healthy
+    ports:
+      - "${DREAMFORGE_PORT:-3007}:3007"
+    environment:
+      NODE_ENV: production
+      HOSTNAME: "0.0.0.0"
+      DREAMFORGE_PORT: "3007"
+      DREAMFORGE_DATA_DIR: /app/data
+      DREAMFORGE_DB_BACKEND: "${DREAMFORGE_DB_BACKEND:-postgres}"
+      DREAMFORGE_PG_SCHEMA: "${DREAMFORGE_PG_SCHEMA:-dreamforge}"
+      DATABASE_URL: "postgresql://${POSTGRES_USER:-nexus_admin}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-nexus_enterprise}"
+      DREAMFORGE_SIGNING_KEY: ${DREAMFORGE_SIGNING_KEY:?Set 64-hex Ed25519 DREAMFORGE_SIGNING_KEY in .env}
+      DREAMFORGE_API_TOKEN: "${DREAMFORGE_API_TOKEN:-}"
+      DREAMFORGE_CDN_BASE_URL: "${DREAMFORGE_CDN_BASE_URL:-https://dreamforge.yourdomain.com}"
+      IPFS_API_URL: "${IPFS_API_URL:-}"
+      PINATA_JWT: "${PINATA_JWT:-}"
+      DREAMFORGE_ENABLE_DEMO_SEED: "${DREAMFORGE_ENABLE_DEMO_SEED:-false}"
+      TRUSTCHAIN_URL: "http://trustchain-id:3003"
+      TRUSTCHAIN_API_TOKEN: "${TRUSTCHAIN_API_TOKEN:-}"
+      A2A_CLEAR_GATEWAY_URL: "http://a2a-clear:3000"
+      METRICS_TOKEN: ${METRICS_TOKEN:?Set METRICS_TOKEN in .env}
+    volumes:
+      - dreamforge_data:/app/data
+    networks:
+      - enterprise_mesh
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3007/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+
+  hybrid-gateway:
+    build:
+      context: ./services/hybrid-gateway
+      dockerfile: Dockerfile
+    image: nexus-enterprise/hybrid-gateway:1.0.0
+    container_name: nexus-hybrid-gateway
+    restart: unless-stopped
+    depends_on:
+      aegisgate:
+        condition: service_healthy
+      a2a-clear:
+        condition: service_healthy
+      trustchain-id:
+        condition: service_healthy
+      skillswap-dao:
+        condition: service_healthy
+      nexus-link:
+        condition: service_healthy
+      synapse-net:
+        condition: service_healthy
+      dreamforge:
+        condition: service_healthy
+    ports:
+      - "${HYBRID_GATEWAY_PORT:-8080}:8080"
+    environment:
+      NODE_ENV: production
+      HOSTNAME: "0.0.0.0"
+      HYBRID_GATEWAY_PORT: "8080"
+      HYBRID_GATEWAY_JWT_SECRET: ${HYBRID_GATEWAY_JWT_SECRET:?Set HYBRID_GATEWAY_JWT_SECRET in .env}
+      AEGIS_LICENSE_PUBLIC_KEY: "${AEGIS_LICENSE_PUBLIC_KEY:-}"
+      PUBLIC_RATE_LIMIT_PER_MIN: "${PUBLIC_RATE_LIMIT_PER_MIN:-60}"
+      SANCTIONED_COUNTRIES: "${SANCTIONED_COUNTRIES:-KP,IR,SY,CU}"
+      AEGISGATE_URL: "http://aegisgate:3000"
+      A2A_CLEAR_GATEWAY_URL: "http://a2a-clear:3000"
+      TRUSTCHAIN_URL: "http://trustchain-id:3003"
+      SKILLSWAP_URL: "http://skillswap-dao:3004"
+      NEXUS_LINK_URL: "http://nexus-link:3005"
+      SYNAPSE_NET_URL: "http://synapse-net:3006"
+      DREAMFORGE_URL: "http://dreamforge:3007"
+      METRICS_TOKEN: ${METRICS_TOKEN:?Set METRICS_TOKEN in .env}
+    networks:
+      - enterprise_mesh
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+
+  a2a-notary:
+    build:
+      context: ${A2A_CLEAR_CONTEXT:-../Agent-to-Agent (A2A) Commerce & Trust Protocol}
+      dockerfile: Dockerfile
+      target: builder
+    image: nexus-enterprise/a2a-notary:1.0.0
+    container_name: nexus-a2a-notary
+    restart: unless-stopped
+    command: ["node", "--import", "tsx", "services/notary-service.ts"]
+    ports:
+      - "127.0.0.1:${A2A_NOTARY_PORT:-4001}:4001"
+    environment:
+      NODE_ENV: production
+      NOTARY_PORT: "4001"
+      A2A_DATA_DIR: /app/data
+      A2A_NOTARY_DID: "${A2A_NOTARY_DID:-did:a2a:zktls-notary-primary}"
+      A2A_NOTARY_ED25519_PRIVATE_KEY: ${A2A_NOTARY_ED25519_PRIVATE_KEY:?Set A2A_NOTARY_ED25519_PRIVATE_KEY in .env}
+      A2A_NOTARY_BABYJUB_PRIVATE_KEY: ${A2A_NOTARY_BABYJUB_PRIVATE_KEY:?Set A2A_NOTARY_BABYJUB_PRIVATE_KEY in .env}
+    volumes:
+      - a2a_clear_data:/app/data
+    networks:
+      - enterprise_mesh
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4001/notary/info').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    container_name: nexus-prometheus
+    restart: unless-stopped
+    depends_on:
+      aegisgate:
+        condition: service_healthy
+      a2a-clear:
+        condition: service_healthy
+      trustchain-id:
+        condition: service_healthy
+      skillswap-dao:
+        condition: service_healthy
+      nexus-link:
+        condition: service_healthy
+      synapse-net:
+        condition: service_healthy
+      dreamforge:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        printf '%s' "$$METRICS_TOKEN" > /tmp/metrics_token
+        exec /bin/prometheus \
+          --config.file=/etc/prometheus/prometheus.yml \
+          --storage.tsdb.path=/prometheus \
+          --storage.tsdb.retention.time=30d \
+          --web.enable-lifecycle
+    environment:
+      METRICS_TOKEN: ${METRICS_TOKEN:?Set METRICS_TOKEN in .env}
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus_data:/prometheus
+    networks:
+      - enterprise_mesh
+
+  grafana:
+    image: grafana/grafana:11.3.0
+    container_name: nexus-grafana
+    restart: unless-stopped
+    depends_on:
+      - prometheus
+    ports:
+      - "${GRAFANA_PORT:-3002}:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Set GRAFANA_ADMIN_PASSWORD in .env}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/enterprise-suite-overview.json
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+    networks:
+      - enterprise_mesh
+
+networks:
+  enterprise_mesh:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  aegisgate_data:
+  a2a_clear_data:
+  trustchain_data:
+  skillswap_data:
+  nexus_link_data:
+  synapse_net_data:
+  dreamforge_data:
+  prometheus_data:
+  grafana_data:

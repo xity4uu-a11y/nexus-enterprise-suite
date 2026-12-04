@@ -1,0 +1,73 @@
+groups:
+  - name: nexus_enterprise_security_and_sla
+    interval: 15s
+    rules:
+      - alert: AegisGlobalKillSwitchEngaged
+        expr: aegis_global_kill_switch_active == 1
+        for: 0m
+        labels:
+          severity: critical
+          product: aegisgate
+        annotations:
+          summary: "AegisGate Enterprise Global Kill-Switch is ACTIVE"
+          description: "All autonomous agents across the enterprise fleet are currently FROZEN."
+
+      - alert: AegisBlockedActionsSpike
+        expr: increase(aegis_blocked_actions_total[5m]) > 10
+        for: 1m
+        labels:
+          severity: warning
+          product: aegisgate
+        annotations:
+          summary: "Spike in blocked or auto-killed agent actions (>10 in 5m)"
+          description: "Potential runaway or compromised agent fleet detected on AegisGate."
+
+      - alert: A2ALedgerIntegrityCompromised
+        expr: a2a_ledger_chain_valid == 0
+        for: 0m
+        labels:
+          severity: critical
+          product: a2a-clear
+        annotations:
+          summary: "CRITICAL: A2A Clear cryptographic ledger integrity verification FAILED"
+          description: "SHA-256 hash chain, Ed25519 signatures, signed head, or double-entry balance reconciliation failed."
+
+      - alert: A2AProofGenerationLatencyHigh
+        expr: histogram_quantile(0.95, sum(rate(a2a_proof_generation_seconds_bucket{circuit="standard"}[5m])) by (le)) > 0.25
+        for: 5m
+        labels:
+          severity: warning
+          product: a2a-clear
+        annotations:
+          summary: "A2A Clear standard Groth16 proof generation p95 exceeds 250ms"
+          description: "Consider scaling CPU cores or switching proving backend to native rapidsnark."
+
+      - alert: A2ASlashedFraudDetected
+        expr: increase(a2a_escrows_total{status="PROOF_REJECTED_SLASHED"}[10m]) > 0
+        for: 0m
+        labels:
+          severity: warning
+          product: a2a-clear
+        annotations:
+          summary: "Fraudulent ZK proof detected and Seller bond slashed"
+          description: "One or more Seller agents submitted invalid Groth16 proofs and had collateral bonds slashed."
+
+      - alert: NexusSuiteAuditChainCompromised
+        expr: trustchain_audit_chain_valid == 0 or skillswap_audit_chain_valid == 0 or nexus_link_audit_chain_valid == 0 or synapse_net_audit_chain_valid == 0 or dreamforge_provenance_chain_valid == 0
+        for: 0m
+        labels:
+          severity: critical
+          product: nexus-suite
+        annotations:
+          summary: "CRITICAL: Tamper-evident Ed25519 audit chain failed across Platforms #3-#7"
+          description: "One or more core platform cryptographic audit chains reported invalid status (0)."
+
+      - alert: NexusLinkSsrfAttackSpike
+        expr: increase(nexus_link_security_blocks_total[5m]) > 10
+        for: 1m
+        labels:
+          severity: warning
+          product: nexus-link
+        annotations:
+          summary: "Elevated SSRF / egress firewall blocks on Nexus Link (>10 in 5m)"
+          description: "Autonomous browser agents triggered repeated SSRF or domain-denylist blocks."
